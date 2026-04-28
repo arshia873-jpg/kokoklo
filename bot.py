@@ -1,42 +1,33 @@
-import ssl
+import ssl, os, logging
 ssl._create_default_https_context = ssl._create_unverified_context
 
-import logging
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
-import re
 
-BOT_TOKEN = "8697825771:AAGz22IAGxfsRElaGOMSGmBK6av0cFica28"  # توکنت
+logging.basicConfig(level=logging.INFO)
+BOT_TOKEN = os.getenv("8697825771:AAFTMRY6sETmvyfFfR_qEe0jsWssN93QPuM")
 
 async def start(update: Update, context):
-    await update.message.reply_text("🎬 لینک یوتیوب بفرست!\nمن بهت **لینک آماده** میدم 👍")
+    await update.message.reply_text("🎬 یوتیوب بفرست! 📋 راهنما میدم 👍")
 
-async def handle_url(update: Update, context):
-    url = update.message.text.strip()
-    
-    if 'youtube.com' not in url and 'youtu.be' not in url:
-        await update.message.reply_text("❌ فقط یوتیوب!")
-        return
-    
-    # لینک‌های آماده برای کپی
-    await update.message.reply_text(
-        f"🔗 **لینک تو:**\n`{url}`\n\n"
-        f"📋 **مرحله 1:** این لینک رو تو @topsaverbot** بفرست:\n"
-        f"`{url}`\n\n"
-        f"🎛️ **720p** انتخاب کن\n\n"
-        f"📤 **مرحله 2:** فایل رو Forward** کن به **@googledriveit_bot**\n"
-        f"🔘 **Upload with same name** بزن\n\n"
-        f"✅ **تمام!**",
-        parse_mode='Markdown'
-    )
+async def youtube_handler(update: Update, context):
+    text = update.message.text
+    if 'youtube.com' in text or 'youtu.be' in text:
+        await update.message.reply_text(
+            f"🔗 `{text}`\n\n"
+            f"1️⃣ **@topsaverbot** → 720p\n"
+            f"2️⃣ **Forward** → @googledriveit_bot**\n"
+            f"✅ **Upload same name!**",
+            parse_mode='Markdown'
+        )
 
 def main():
+    print("🤖 بات شروع...")
     app = Application.builder().token(BOT_TOKEN).build()
     
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_url))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, youtube_handler))
     
-    print("🤖 بات ساده آماده!")
     app.run_polling(drop_pending_updates=True)
 
 if __name__ == '__main__':
